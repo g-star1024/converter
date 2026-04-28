@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>V2Ray免费节点转换器 · 从GitHub获取并转Clash配置</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f1f5f9 0%, #e4e9f2 100%);
+            font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            padding: 30px 20px;
+            color: #0b2b3b;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.2s;
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem;
+            background: #ffffffcc;
+            border-bottom: 1px solid #e2edf7;
+        }
+
+        .card-header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a6d85, #0c4e6e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.2px;
+        }
+
+        .card-header p {
+            margin: 0.5rem 0 0;
+            color: #3f627c;
+            font-size: 0.95rem;
+        }
+
+        .card-body {
+            padding: 1.8rem 2rem;
+        }
+
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.8rem;
+        }
+
+        .panel {
+            background: #fafdff;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            border: 1px solid #dfe9f3;
+            transition: 0.1s;
+        }
+
+        .panel-title {
+            font-weight: 650;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #165a72;
+        }
+
+        .source-info {
+            background: #eef3fc;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            word-break: break-all;
+            font-family: monospace;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 280px;
+            font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+            font-size: 12px;
+            background: #ffffff;
+            border: 1px solid #cbdde9;
+            border-radius: 1rem;
+            padding: 1rem;
+            resize: vertical;
+            outline: none;
+            transition: 0.2s;
+            line-height: 1.45;
+        }
+
+        textarea:focus {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.2);
+        }
+
+        .preview-area {
+            background: #0f172f;
+            color: #eef2ff;
+            border-radius: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            padding: 1rem;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            min-height: 280px;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+            justify-content: flex-start;
+        }
+
+        .btn {
+            border: none;
+            background: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #cde0ed;
+            color: #1f5e7a;
+        }
+
+        .btn-primary {
+            background: #1f6e8c;
+            border-color: #155c77;
+            color: white;
+            box-shadow: 0 4px 10px -3px rgba(31, 110, 140, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #0e5772;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2c7da0;
+            color: #1f6e8c;
+        }
+
+        .btn-outline:hover {
+            background: #e3f0f7;
+        }
+
+        .badge {
+            background: #1f6e8c20;
+            color: #1a6a85;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 0.8rem;
+            font-size: 0.75rem;
+            color: #326f8c;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 1.8rem;
+            font-size: 0.82rem;
+            color: #32637c;
+            background: #ffffffb0;
+            border-radius: 2rem;
+            padding: 0.9rem;
+        }
+
+        .deploy-guide {
+            background: #edf4fa;
+            border-radius: 1.4rem;
+            padding: 1.1rem 1.6rem;
+            margin-top: 1.5rem;
+            border-left: 5px solid #2c7da0;
+        }
+
+        code {
+            background: #e2eaf1;
+            padding: 0.2rem 0.45rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .warning {
+            background: #fff3e3;
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.73rem;
+            color: #b45f06;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 780px) {
+            .grid-2col {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .card-body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1>🌐 V2Ray → Clash 订阅转换器</h1>
+            <p>远程获取 GitHub 免费节点池 (roosterkid/openproxylist) · Base64 解码 · 智能识别 vmess:// vless:// trojan:// ss:// 并生成 Clash YAML</p>
+        </div>
+        <div class="card-body">
+            <div class="grid-2col">
+                <!-- 左侧：原始获取 + 展示URI -->
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>📡 远程订阅源 (Base64)</span>
+                        <span class="badge">自动解码·协议识别</span>
+                    </div>
+                    <div class="source-info">
+                        🔗 数据源：<code>https://raw.githubusercontent.com/roosterkid/openproxylist/refs/heads/main/V2RAY_BASE64.txt</code>
+                    </div>
+                    <div class="button-group" style="margin-top:0;">
+                        <button class="btn-primary btn" id="fetchRemoteBtn">📥 获取并解析节点</button>
+                        <button class="btn" id="clearPreviewBtn">🗑 清空</button>
+                    </div>
+                    <textarea id="rawUrisArea" placeholder="点击「获取并解析」后，此处会展示解码后的标准代理链接列表 (每行一个 URI)&#10;例如: vmess://...&#10;vless://...&#10;trojan://...&#10;ss://..."></textarea>
+                    <div class="stats" id="statsInfo">
+                        <span>⚡ 等待获取数据</span>
+                    </div>
+                    <div class="warning">
+                        💡 说明：远程文件是 Base64 编码的订阅内容，解码后获得标准 v2ray/trojan/ss 链接。本工具前端解析，无后端存储。
+                    </div>
+                </div>
+
+                <!-- 右侧：Clash YAML 输出 -->
+                <div class="panel">
+                    <div class="panel-title">
+                        <span>⚙️ Clash 配置生成 (YAML)</span>
+                        <span class="badge">proxies 字段</span>
+                    </div>
+                    <div class="preview-area" id="clashOutputArea">// 解码并转换后，Clash 代理配置将显示在此处</div>
+                    <div class="button-group">
+                        <button class="btn-outline btn" id="convertFromUrisBtn">🔄 转换当前URI -> Clash</button>
+                        <button class="btn-outline btn" id="copyYamlBtn">📋 复制 YAML</button>
+                        <button class="btn-outline btn" id="downloadYamlBtn">💾 下载 .yaml</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Git 部署教程 -->
+            <div class="deploy-guide">
+                <div style="display: flex; gap: 10px; align-items: center; font-weight: 600; margin-bottom: 10px;">
+                    🚀 部署到 Git 仓库 (GitHub Pages / GitLab Pages)
+                </div>
+                <div style="font-size: 0.85rem; line-height: 1.5;">
+                    将当前 HTML 保存为 <code>index.html</code>，上传到任意 Git 仓库 -> 开启 Pages 服务，即可获得在线转换工具。<br>
+                    ▪ 本页面完全前端运行，从 GitHub raw 获取数据，不收集任何隐私。<br>
+                    ▪ 转换后的 YAML 可复制到 Clash 配置文件的 <code>proxies:</code> 字段下方，或保存为 <code>clash.yaml</code> 使用。
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">
+        ✨ 支持协议：VMess / VLESS / Trojan / Shadowsocks<br>
+        📌 源仓库: roosterkid/openproxylist · 每小时自动更新免费节点
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- 工具函数 ----------
+        function base64Decode(str) {
+            try {
+                let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                return atob(b64);
+            } catch(e) {
+                console.warn("Base64 decode error", e);
+                return null;
+            }
+        }
+
+        // 从Base64编码的原始文本中提取并解码所有标准代理链接
+        // 输入: 原始文本 (可能是多行base64，也可能是混合内容)
+        // 输出: 字符串数组，每个元素是解码后的标准URI（vmess://, vless://, trojan://, ss://）
+        function extractAndDecodeProxies(rawBase64Text) {
+            // 先把整个文本按行分割
+            const lines = rawBase64Text.split(/\r?\n/);
+            const decodedLines = [];
+            for (let line of lines) {
+                line = line.trim();
+                if (line === "") continue;
+                // 尝试解码每一行（部分行可能是base64，部分行可能已经是明文，但根据仓库结构，全都是base64编码的标准链接拼接）
+                let decoded = base64Decode(line);
+                if (decoded) {
+                    // 解码后可能有多条链接? 实际上V2RAY_BASE64.txt每行base64解码后对应多个URI? 保险：按行解码后进一步拆分
+                    // 有些行解码后可能包含多条URI（用换行分割），需要进一步分解
+                    const subLines = decoded.split(/\r?\n/);
+                    for (let sub of subLines) {
+                        let clean = sub.trim();
+                        if (clean && (clean.startsWith("vmess://") || clean.startsWith("vless://") || clean.startsWith("trojan://") || clean.startsWith("ss://"))) {
+                            decodedLines.push(clean);
+                        } else if (clean && (clean.includes("vmess://") || clean.includes("vless://") || clean.includes("trojan://") || clean.includes("ss://"))) {
+                            // 极少数情况一行解码后包含连续多个链接没有换行，正则提取所有协议链接
+                            const regex = /(vmess:\/\/[^\s]+|vless:\/\/[^\s]+|trojan:\/\/[^\s]+|ss:\/\/[^\s]+)/g;
+                            let match;
+                            while ((match = regex.exec(clean)) !== null) {
+                                decodedLines.push(match[0]);
+                            }
+                        }
+                    }
+                } else {
+                    // 如果解码失败，直接检查原始行是否本身是标准uri
+                    if (line.startsWith("vmess://") || line.startsWith("vless://") || line.startsWith("trojan://") || line.startsWith("ss://")) {
+                        decodedLines.push(line);
+                    }
+                }
+            }
+            // 去重（保留顺序）
+            const unique = [];
+            const set = new Set();
+            for (let uri of decodedLines) {
+                if (!set.has(uri)) {
+                    set.add(uri);
+                    unique.push(uri);
+                }
+            }
+            return unique;
+        }
+
+        // ---------- 解析各协议并转为 Clash 代理对象 ----------
+        // 解析 vmess://
+        function parseVmess(uri) {
+            if (!uri.startsWith('vmess://')) return null;
+            const b64 = uri.substring(8);
+            const decoded = base64Decode(b64);
+            if (!decoded) return null;
+            try {
+                const cfg = JSON.parse(decoded);
+                const proxy = {
+                    name: sanitizeName(cfg.ps || cfg.remark || "vmess-node", "vmess"),
+                    type: "vmess",
+                    server: cfg.add || cfg.host || "",
+                    port: parseInt(cfg.port) || 443,
+                    uuid: cfg.id || cfg.uuid || "",
+                    alterId: cfg.aid !== undefined ? parseInt(cfg.aid) : (cfg.alterId || 0),
+                    cipher: cfg.security || cfg.scy || "auto",
+                    tls: cfg.tls === "tls" || cfg.tls === true || (cfg.tls && cfg.tls !== "none") || false,
+                    "skip-cert-verify": cfg.allowInsecure === true || cfg.allowInsecure === "1" || false,
+                    network: cfg.net || cfg.type || "tcp",
+                };
+                if (proxy.network === "ws") {
+                    if (cfg.path) proxy["ws-path"] = cfg.path;
+                    if (cfg.host) proxy["ws-headers"] = { Host: cfg.host };
+                }
+                if (proxy.network === "grpc" && cfg.path) proxy["grpc-service-name"] = cfg.path;
+                if (proxy.network === "http" && cfg.path) proxy["http-path"] = cfg.path;
+                if (cfg.sni) proxy.servername = cfg.sni;
+                else if (cfg.host && proxy.tls) proxy.servername = cfg.host;
+                return proxy;
+            } catch(e) { return null; }
+        }
+
+        // 解析 vless://
+        function parseVless(uri) {
+            if (!uri.startsWith('vless://')) return null;
+            try {
+                const url = new URL(uri);
+                const name = decodeURIComponent(url.hash.substring(1)) || "vless-node";
+                const server = url.hostname;
+                const port = parseInt(url.port) || 443;
+                const uuid = url.username;
+                const params = url.searchParams;
+                const security = params.get('security') || "none";
+                const sni = params.get('sni') || params.get('host') || server;
+                const allowInsecure = params.get('allowInsecure') === "1";
+                const type = params.get('type') || "tcp";
+                const host = params.get('host') || "";
+                const path = params.get('path') || "";
+                const flow = params.get('flow') || "";
+                const encryption = params.get('encryption') || "none";
+                const proxy = {
+                    name: sanitizeName(name, "vless"),
+                    type: "vless",
+                    server: server,
+                    port: port,
+                    uuid: uuid,
+                    flow: flow,
+                    "skip-cert-verify": allowInsecure,
+                    tls: security === "tls" || security === "reality",
+                    network: type,
+                    servername: sni || (security === "tls" ? server : ""),
+                };
+                if (encryption !== "none") proxy.encryption = encryption;
+                if (security === "reality") {
+                    proxy.realityOpts = {};
+                    const pbk = params.get('pbk');
+                    const sid = params.get('sid');
+                    if (pbk) proxy.realityOpts["public-key"] = pbk;
+                    if (sid) proxy.realityOpts["short-id"] = sid;
+                }
+                if (type === "ws" && path) proxy["ws-path"] = path;
+                if (type === "ws" && host) proxy["ws-headers"] = { Host: host };
+                if (type === "grpc" && path) proxy["grpc-service-name"] = path;
+                return proxy;
+            } catch(e) { return null; }
+        }
+
+        // 解析 trojan://
+        function parseTrojan(uri) {
+            if (!uri.startsWith('trojan://')) return null;
+            try {
+                const url = new URL(uri);
+                const name = decodeURIComponent(url.hash.substring(1)) || "trojan-node";
+                const server = url.hostname;
+                const port = parseInt(url.port) || 443;
+                const password = url.username;
+                const params = url.searchParams;
+                const sni = params.get('sni') || params.get('peer') || server;
+                const allowInsecure = params.get('allowInsecure') === "1" || params.get('skip-cert-verify') === "1";
+                const type = params.get('type') || "tcp";
+                const host = params.get('host') || "";
+                const path = params.get('path') || "";
+                const proxy = {
+                    name: sanitizeName(name, "trojan"),
+                    type: "trojan",
+                    server: server,
+                    port: port,
+                    password: password,
+                    udp: true,
+                    "skip-cert-verify": allowInsecure,
+                    tls: true,
+                    sni: sni,
+                    network: type,
+                };
+                if (type === "ws") {
+                    if (path) proxy["ws-path"] = path;
+                    if (host) proxy["ws-headers"] = { Host: host };
+                }
+                if (type === "grpc" && path) proxy["grpc-service-name"] = path;
+                return proxy;
+            } catch(e) { return null; }
+        }
+
+        // 解析 ss://
+        function parseShadowsocks(uri) {
+            if (!uri.startsWith('ss://')) return null;
+            try {
+                let parts = uri.substring(5);
+                let name = "";
+                let hashIndex = parts.indexOf('#');
+                if (hashIndex !== -1) {
+                    name = decodeURIComponent(parts.substring(hashIndex+1));
+                    parts = parts.substring(0, hashIndex);
+                }
+                let atIndex = parts.indexOf('@');
+                let serverPort = "", methodPass = "";
+                if (atIndex !== -1) {
+                    methodPass = parts.substring(0, atIndex);
+                    serverPort = parts.substring(atIndex+1);
+                } else {
+                    const decodedMaybe = base64Decode(parts);
+                    if (decodedMaybe && decodedMaybe.includes('@')) {
+                        const arr = decodedMaybe.split('@');
+                        methodPass = arr[0];
+                        serverPort = arr[1];
+                    } else return null;
+                }
+                let method = "", password = "";
+                if (methodPass.includes(':')) {
+                    const mp = methodPass.split(':');
+                    method = mp[0];
+                    password = mp[1];
+                } else {
+                    const decodedMp = base64Decode(methodPass);
+                    if (decodedMp && decodedMp.includes(':')) {
+                        const mp = decodedMp.split(':');
+                        method = mp[0];
+                        password = mp[1];
+                    } else return null;
+                }
+                const [server, portStr] = serverPort.split(':');
+                const port = parseInt(portStr) || 8388;
+                return {
+                    name: sanitizeName(name, "ss-node"),
+                    type: "ss",
+                    server: server,
+                    port: port,
+                    cipher: method,
+                    password: password,
+                    udp: true,
+                };
+            } catch(e) { return null; }
+        }
+
+        function sanitizeName(raw, fallback) {
+            let name = raw || fallback;
+            name = name.replace(/[&\*\{\}\[\]\|\\\<\>\?\:\/]/g, '').trim();
+            if (name.length === 0) name = fallback;
+            return name;
+        }
+
+        // 批量转换URI数组 -> 代理对象数组
+        function urisToProxies(uris) {
+            const proxies = [];
+            for (let uri of uris) {
+                let proxy = null;
+                if (uri.startsWith("vmess://")) proxy = parseVmess(uri);
+                else if (uri.startsWith("vless://")) proxy = parseVless(uri);
+                else if (uri.startsWith("trojan://")) proxy = parseTrojan(uri);
+                else if (uri.startsWith("ss://")) proxy = parseShadowsocks(uri);
+                if (proxy && proxy.server && proxy.port) {
+                    proxies.push(proxy);
+                }
+            }
+            return proxies;
+        }
+
+        // 生成Clash YAML
+        function generateClashYaml(proxies) {
+            if (!proxies.length) {
+                return "# 未解析到有效节点，请确保URI格式正确或重新获取数据";
+            }
+            let yaml = "# Clash 代理配置 (proxies 部分)\n";
+            yaml += `# 生成时间: ${new Date().toLocaleString()}\n`;
+            yaml += "# 由远程 V2Ray 免费节点转换而来，请复制到您的 config.yaml 中\n\n";
+            yaml += "proxies:\n";
+            for (let p of proxies) {
+                yaml += `  - name: "${p.name}"\n`;
+                yaml += `    type: ${p.type}\n`;
+                yaml += `    server: ${p.server}\n`;
+                yaml += `    port: ${p.port}\n`;
+                if (p.type === "vmess") {
+                    yaml += `    uuid: ${p.uuid}\n`;
+                    if (p.alterId !== undefined) yaml += `    alterId: ${p.alterId}\n`;
+                    yaml += `    cipher: ${p.cipher}\n`;
+                    if (p.tls !== undefined) yaml += `    tls: ${p.tls}\n`;
+                    if (p["skip-cert-verify"]) yaml += `    skip-cert-verify: ${p["skip-cert-verify"]}\n`;
+                    yaml += `    network: ${p.network}\n`;
+                    if (p["ws-path"]) yaml += `    ws-path: ${p["ws-path"]}\n`;
+                    if (p["ws-headers"]) {
+                        yaml += `    ws-headers:\n`;
+                        for (let [k, v] of Object.entries(p["ws-headers"])) {
+                            yaml += `      ${k}: ${v}\n`;
+                        }
+                    }
+                    if (p.servername) yaml += `    servername: ${p.servername}\n`;
+                } else if (p.type === "vless") {
+                    yaml += `    uuid: ${p.uuid}\n`;
+                    if (p.flow) yaml += `    flow: ${p.flow}\n`;
+                    if (p.encryption) yaml += `    encryption: ${p.encryption}\n`;
+                    yaml += `    tls: ${p.tls}\n`;
+                    if (p["skip-cert-verify"]) yaml += `    skip-cert-verify: ${p["skip-cert-verify"]}\n`;
+                    if (p.servername) yaml += `    servername: ${p.servername}\n`;
+                    yaml += `    network: ${p.network}\n`;
+                    if (p["ws-path"]) yaml += `    ws-path: ${p["ws-path"]}\n`;
+                    if (p["ws-headers"]) yaml += `    ws-headers:\n      Host: ${p["ws-headers"].Host}\n`;
+                    if (p["grpc-service-name"]) yaml += `    grpc-service-name: ${p["grpc-service-name"]}\n`;
+                    if (p.realityOpts) {
+                        yaml += `    reality-opts:\n`;
+                        if(p.realityOpts["public-key"]) yaml += `      public-key: ${p.realityOpts["public-key"]}\n`;
+                        if(p.realityOpts["short-id"]) yaml += `      short-id: ${p.realityOpts["short-id"]}\n`;
+                    }
+                } else if (p.type === "trojan") {
+                    yaml += `    password: ${p.password}\n`;
+                    yaml += `    udp: true\n`;
+                    yaml += `    tls: true\n`;
+                    if (p.sni) yaml += `    sni: ${p.sni}\n`;
+                    if (p["skip-cert-verify"]) yaml += `    skip-cert-verify: ${p["skip-cert-verify"]}\n`;
+                    yaml += `    network: ${p.network}\n`;
+                    if (p["ws-path"]) yaml += `    ws-path: ${p["ws-path"]}\n`;
+                    if (p["ws-headers"]) yaml += `    ws-headers:\n      Host: ${p["ws-headers"].Host}\n`;
+                } else if (p.type === "ss") {
+                    yaml += `    cipher: ${p.cipher}\n`;
+                    yaml += `    password: ${p.password}\n`;
+                    yaml += `    udp: ${p.udp || true}\n`;
+                }
+                yaml += `\n`;
+            }
+            return yaml;
+        }
+
+        // DOM 元素绑定
+        const rawUrisTextarea = document.getElementById('rawUrisArea');
+        const clashOutputDiv = document.getElementById('clashOutputArea');
+        const fetchBtn = document.getElementById('fetchRemoteBtn');
+        const clearPreviewBtn = document.getElementById('clearPreviewBtn');
+        const convertFromUrisBtn = document.getElementById('convertFromUrisBtn');
+        const copyYamlBtn = document.getElementById('copyYamlBtn');
+        const downloadYamlBtn = document.getElementById('downloadYamlBtn');
+        const statsSpan = document.getElementById('statsInfo');
+
+        let currentProxies = [];    // 存储最近的代理对象数组
+        let currentYaml = "";
+
+        // 更新统计和左侧预览区域
+        function updateStatsAndUriPreview(uriList) {
+            if (!uriList.length) {
+                statsSpan.innerHTML = "⚠️ 没有找到任何标准URI (vmess/vless/trojan/ss)";
+                rawUrisTextarea.value = "// 未解析到有效链接，请尝试重新获取。";
+                return;
+            }
+            statsSpan.innerHTML = `✅ 成功解码到 ${uriList.length} 条代理链接 (vmess/vless/trojan/ss)`;
+            rawUrisTextarea.value = uriList.join("\n");
+        }
+
+        // 执行远程获取
+        async function fetchAndParse() {
+            clashOutputDiv.innerText = "⏳ 正在从 GitHub 获取数据并解码，请稍候...";
+            const remoteUrl = "https://raw.githubusercontent.com/roosterkid/openproxylist/refs/heads/main/V2RAY_BASE64.txt";
+            try {
+                const response = await fetch(remoteUrl);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const rawBase64Text = await response.text();
+                const decodedUris = extractAndDecodeProxies(rawBase64Text);
+                if (!decodedUris.length) {
+                    statsSpan.innerHTML = "❌ 解码后未找到有效代理链接，可能是数据格式变更";
+                    rawUrisTextarea.value = "// 未找到标准格式链接";
+                    clashOutputDiv.innerText = "// 解码结果为空，请检查源文件结构是否变动";
+                    currentProxies = [];
+                    return;
+                }
+                updateStatsAndUriPreview(decodedUris);
+                // 自动执行转换
+                const proxies = urisToProxies(decodedUris);
+                currentProxies = proxies;
+                const yaml = generateClashYaml(proxies);
+                currentYaml = yaml;
+                clashOutputDiv.innerText = yaml;
+            } catch (err) {
+                console.error(err);
+                clashOutputDiv.innerText = `// 获取失败: ${err.message}\n// 请检查网络或 CORS 策略（此工具需要远端允许跨域）\n// 可尝试手动下载文件后粘贴至左侧再进行转换。`;
+                statsSpan.innerHTML = "⚠️ 请求失败，请刷新或稍后重试";
+            }
+        }
+
+        // 将左侧 URI 文本转为 Clash 配置
+        function convertTextareaToClash() {
+            const rawText = rawUrisTextarea.value;
+            if (!rawText.trim()) {
+                clashOutputDiv.innerText = "// 左侧无可转换的 URI，请先获取或粘贴 vmess/vless/trojan/ss 链接";
+                return;
+            }
+            const lines = rawText.split(/\r?\n/);
+            const uris = [];
+            for (let line of lines) {
+                const l = line.trim();
+                if (l && (l.startsWith("vmess://") || l.startsWith("vless://") || l.startsWith("trojan://") || l.startsWith("ss://"))) {
+                    uris.push(l);
+                }
+            }
+            if (!uris.length) {
+                clashOutputDiv.innerText = "// 未检测到标准协议链接 (vmess://, vless://, trojan://, ss://)";
+                return;
+            }
+            const proxies = urisToProxies(uris);
+            currentProxies = proxies;
+            const yaml = generateClashYaml(proxies);
+            currentYaml = yaml;
+            clashOutputDiv.innerText = yaml;
+            statsSpan.innerHTML = `📡 手动转换：从左侧解析到 ${proxies.length} 个有效Clash节点`;
+        }
+
+        function copyYaml() {
+            if (!currentYaml || currentYaml.includes("未解析到有效节点")) {
+                alert("没有可用的YAML配置，请先获取或转换节点");
+                return;
+            }
+            navigator.clipboard.writeText(currentYaml).then(() => alert("✅ Clash YAML 已复制到剪贴板")).catch(() => alert("复制失败，手动复制"));
+        }
+
+        function downloadYaml() {
+            if (!currentYaml || currentYaml.includes("未解析到有效节点")) {
+                alert("无有效YAML内容可供下载");
+                return;
+            }
+            const blob = new Blob([currentYaml], {type: "application/x-yaml"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `clash_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.yaml`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function clearAll() {
+            rawUrisTextarea.value = "";
+            clashOutputDiv.innerText = "// 已清空，点击「获取并解析」重新拉取远程节点";
+            statsSpan.innerHTML = "⚡ 等待操作";
+            currentProxies = [];
+            currentYaml = "";
+        }
+
+        // 挂载事件
+        fetchBtn.addEventListener('click', fetchAndParse);
+        clearPreviewBtn.addEventListener('click', clearAll);
+        convertFromUrisBtn.addEventListener('click', convertTextareaToClash);
+        copyYamlBtn.addEventListener('click', copyYaml);
+        downloadYamlBtn.addEventListener('click', downloadYaml);
+        
+        // 初始给一个友好提示
+        rawUrisTextarea.value = "👉 点击「获取并解析」自动拉取 GitHub 免费池 → 解码 → 展示URI并生成 Clash 配置";
+        clashOutputDiv.innerText = "// 等待数据获取或手动输入URI后点击转换按钮";
+    })();
+</script>
+</body>
+</html>
